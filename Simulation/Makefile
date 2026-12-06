@@ -2,15 +2,16 @@ CC = gcc
 CFLAGS = -O2 -Wall
 LDFLAGS =
 
-OBJS = simulator_main.o tetris.o menu.o sound.o
+OBJS = simulator_main.o tetris.o sound.o menu.o
+TARGET = tetris_sim
 
-all: tetris_sim
+all: $(TARGET)
 
-tetris_sim: $(OBJS)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJS)
+$(TARGET): $(OBJS)
+	gcc $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS)
 
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	gcc $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.o tetris_sim
+	rm -f *.o $(TARGET)
