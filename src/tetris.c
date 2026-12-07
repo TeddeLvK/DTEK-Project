@@ -10,8 +10,8 @@ int next_piece = 1;
 int can_hold = 1;
 int game_over = 0;
 
-unsigned long long score = 0;
-unsigned long long high_score = 0;
+uint32_t score = 0;
+uint32_t high_score = 0;
 int level = 0;
 int total_lines = 0;
 
@@ -25,7 +25,6 @@ const uint16_t pieces[7][4] = {
     {0xC600, 0x2640, 0x0C60, 0x4C80}
 };
 
-/* Embedded PRNG for Bare-Metal */
 static uint32_t rand_state = 123456789;
 
 void tetris_seed(uint32_t seed) {
@@ -38,7 +37,6 @@ static uint32_t get_rand(void) {
     return (rand_state >> 16) & 0x7FFF;
 }
 
-/* 7-Bag Randomizer */
 static int piece_bag[7];
 static int bag_index = 7;
 
@@ -65,11 +63,11 @@ void tetris_init(void) {
             board[y][x] = 0;
         }
     }
-    
+
     bag_index = 7;
     current_piece = get_random_piece();
     next_piece = get_random_piece();
-    
+
     current_x = 4;
     current_y = 0;
     current_rotation = 0;
@@ -105,7 +103,7 @@ void merge_piece(void) {
             if(shape & (1 << (15 - (i * 4 + j)))) {
                 int ny = current_y + i;
                 int nx = current_x + j;
-                if(ny >= 0) board[ny][nx] = 1;
+                if(ny >= 0) board[ny][nx] = (uint8_t)(current_piece + 1);
             }
         }
     }
@@ -132,18 +130,19 @@ int clear_lines(void) {
             for (tx = 0; tx < BOARD_W; tx++) {
                 board[0][tx] = 0;
             }
-            y++; 
+            y++;
         }
     }
     if (lines_cleared_now > 0) {
+        uint32_t mult = (uint32_t)(level + 1);
+        switch (lines_cleared_now) {
+            case 1: score += 100 * mult; break;
+            case 2: score += 300 * mult; break;
+            case 3: score += 500 * mult; break;
+            case 4: score += 800 * mult; break;
+        }
         total_lines += lines_cleared_now;
         level = total_lines / 10;
-        switch(lines_cleared_now) {
-            case 1: score += 40 * (level + 1); break;
-            case 2: score += 100 * (level + 1); break;
-            case 3: score += 300 * (level + 1); break;
-            case 4: score += 1200 * (level + 1); break;
-        }
         if (score > high_score) high_score = score;
     }
     return lines_cleared_now;
@@ -222,7 +221,7 @@ void tetris_draw(void) {
     for(y = 0; y < BOARD_H; y++) {
         for(x = 0; x < BOARD_W; x++) {
             if(board[y][x]) {
-                display_draw_pixel(x * 2, y, 1);
+                display_draw_pixel(x * 2, y, board[y][x]);
             }
         }
     }
@@ -236,7 +235,7 @@ void tetris_draw(void) {
             for(x = 0; x < 4; x++) {
                 if(shape & (1 << (15 - (y * 4 + x)))) {
                     if (ghost_y + y >= 0) {
-                        display_draw_pixel((current_x + x) * 2, ghost_y + y, 2);
+                        display_draw_pixel((current_x + x) * 2, ghost_y + y, 8);
                     }
                 }
             }
@@ -244,7 +243,7 @@ void tetris_draw(void) {
         for(y = 0; y < 4; y++) {
             for(x = 0; x < 4; x++) {
                 if(shape & (1 << (15 - (y * 4 + x)))) {
-                    display_draw_pixel((current_x + x) * 2, current_y + y, 1);
+                    display_draw_pixel((current_x + x) * 2, current_y + y, current_piece + 1);
                 }
             }
         }

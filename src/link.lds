@@ -5,7 +5,7 @@ SECTIONS
 {
     . = 0x00000000;
 
-    .text   : { *(.text*) }
+    .text   : { *(.text.init) *(.text*) }
     .rodata : { *(.rodata*) }
     .data   : { *(.data*) *(.sdata*) }
     .bss    : { *(.sbss*) *(.bss*) *(COMMON) }

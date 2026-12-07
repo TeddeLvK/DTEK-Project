@@ -15,8 +15,8 @@ extern int next_piece;
 extern int can_hold;
 extern const uint16_t pieces[7][4];
 
-extern unsigned long long score;
-extern unsigned long long high_score;
+extern uint32_t score;
+extern uint32_t high_score;
 extern int level;
 extern int total_lines;
 extern int game_over;

@@ -39,6 +39,8 @@ How to Build and Run
 2.  make
     
 3.  ./tetris\_sim
+    If linux gcc -O2 -Wall simulator_main.c tetris.c sound.c menu.c -o tetris_sim
+    If Windows gcc -O2 -Wall simulator_main.c tetris.c sound.c menu.c -o tetris_sim.exe -lwinmm
     
 4.  make clean (only if you want to clean up the compiled files)
     
