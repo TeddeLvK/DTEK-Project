@@ -17,6 +17,9 @@
 #define BTN_HOLD   (1 << 5)
 #define BTN_START  (1 << 6)
 
+#define LOCK_DELAY_MAX  1000
+#define LOCK_DELAY_STEP 100
+
 static uint32_t ticks_ms = 0;
 
 void print_credits_to_terminal(void) {
@@ -53,8 +56,8 @@ int main(void) {
     print_credits_to_terminal();
 
     uint32_t last_drop = get_time_ms();
-    uint32_t lock_timer = 0;
-    int current_lock_limit = 500;
+    int lock_timer = 0;
+    int current_lock_limit = LOCK_DELAY_MAX;
     uint32_t now;
     uint32_t last_sw = SW_REG;
     uint32_t last_btn = BTN_REG & 1;
@@ -76,7 +79,7 @@ int main(void) {
                 tetris_init();
                 last_drop = get_time_ms();
                 lock_timer = 0;
-                current_lock_limit = 500;
+                current_lock_limit = LOCK_DELAY_MAX;
             }
             display_clear();
             tetris_draw();
@@ -100,15 +103,14 @@ int main(void) {
         int is_touching_bottom = check_collision(current_x, current_y + 1, current_rotation);
 
         if (is_touching_bottom) {
-            if (lock_timer == 0) {
-                lock_timer = now;
-            } else if ((int)(now - lock_timer) >= current_lock_limit) {
+            lock_timer += 20;
+            if (lock_timer >= current_lock_limit && dx == 0 && rot == 0) {
                 dy = 1;
                 lock_timer = 0;
             }
         } else {
             lock_timer = 0;
-            current_lock_limit = 500;
+            current_lock_limit = LOCK_DELAY_MAX;
             if ((int)(now - last_drop) > drop_delay) {
                 dy = 1;
                 last_drop = now;
@@ -199,18 +201,16 @@ int main(void) {
             if (hard_drop || action_performed || current_piece != old_piece) {
                 last_drop = now;
                 lock_timer = 0;
-                current_lock_limit = 500;
+                current_lock_limit = LOCK_DELAY_MAX;
             } else {
                 int still_touching = check_collision(current_x, current_y + 1, current_rotation);
                 if (!still_touching) {
                     lock_timer = 0;
-                    current_lock_limit = 500;
-                    if (dy == 1) {
-                        last_drop = now;
-                    }
+                    current_lock_limit = LOCK_DELAY_MAX;
+                    last_drop = now;
                 } else if (is_touching_bottom && (current_x != old_x || current_rotation != old_rot)) {
-                    lock_timer = now;
-                    current_lock_limit -= 50;
+                    lock_timer = 0;
+                    current_lock_limit -= LOCK_DELAY_STEP;
                     if (current_lock_limit < 0) {
                         current_lock_limit = 0;
                     }
