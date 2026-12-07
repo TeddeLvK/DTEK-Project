@@ -1,3 +1,6 @@
+// main.c - Theodor Laséen Kuhlström: game loop, input handling, lock delay, scoring
+// Jens Fochsen: hardware register mapping (UART, switches, button), terminal output
+
 #include <stdint.h>
 #include "tetris.h"
 #include "display.h"
@@ -99,7 +102,7 @@ int main(void) {
         if (is_touching_bottom) {
             if (lock_timer == 0) {
                 lock_timer = now;
-            } else if ((int)(now - lock_timer) > current_lock_limit) {
+            } else if ((int)(now - lock_timer) >= current_lock_limit) {
                 dy = 1;
                 lock_timer = 0;
             }
@@ -197,12 +200,15 @@ int main(void) {
                 last_drop = now;
                 lock_timer = 0;
                 current_lock_limit = 500;
-            } else if (dy == 1 && !is_touching_bottom) {
-                last_drop = now;
-            }
-
-            if (is_touching_bottom && lock_timer != 0 && current_piece == old_piece) {
-                if (current_x != old_x || current_rotation != old_rot) {
+            } else {
+                int still_touching = check_collision(current_x, current_y + 1, current_rotation);
+                if (!still_touching) {
+                    lock_timer = 0;
+                    current_lock_limit = 500;
+                    if (dy == 1) {
+                        last_drop = now;
+                    }
+                } else if (is_touching_bottom && (current_x != old_x || current_rotation != old_rot)) {
                     lock_timer = now;
                     current_lock_limit -= 50;
                     if (current_lock_limit < 0) {

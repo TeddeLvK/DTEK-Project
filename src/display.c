@@ -1,3 +1,6 @@
+// display.c - Theodor Laséen Kuhlström: VGA framebuffer, HUD, previews, game-over animation
+// Jens Fochsen: 7-segment display driver, color palette, screen layout
+
 #include "display.h"
 #include "tetris.h"
 

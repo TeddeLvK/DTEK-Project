@@ -1,3 +1,5 @@
+# startup.S - Theodor Laséen Kuhlström & Jens Fochsen: RISC-V entry point & stack setup
+
 .section .text.init
 .global _start
 

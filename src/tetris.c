@@ -1,3 +1,6 @@
+// tetris.c - Theodor Laséen Kuhlström: 7-bag randomizer, SRS wall-kicks, collision, drawing
+// Jens Fochsen: tetromino bitmasks, line clearing, scoring & level logic
+
 #include "tetris.h"
 #include "display.h"
 

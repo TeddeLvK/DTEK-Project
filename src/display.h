@@ -1,3 +1,5 @@
+// display.h - Theodor Laséen Kuhlström & Jens Fochsen: display driver interface
+
 #ifndef DISPLAY_H
 #define DISPLAY_H
 

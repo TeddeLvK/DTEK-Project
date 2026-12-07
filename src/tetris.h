@@ -1,3 +1,5 @@
+// tetris.h - Theodor Laséen Kuhlström & Jens Fochsen: shared game state and prototypes
+
 #ifndef TETRIS_H
 #define TETRIS_H
 
