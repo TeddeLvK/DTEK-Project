@@ -51,6 +51,11 @@ uint32_t get_time_ms(void) {
 }
 
 int main(void) {
+    volatile int *VGA_DMA = (volatile int *)0x04000100;
+    volatile int *VGA_DMA_CONTROLLER = (VGA_DMA + 3);
+    *VGA_DMA_CONTROLLER = *VGA_DMA_CONTROLLER | (1 << 2);
+
+
     display_init();
     tetris_init();
     print_credits_to_terminal();
